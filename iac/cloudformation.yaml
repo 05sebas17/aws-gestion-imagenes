@@ -1,0 +1,144 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  AWS CloudFormation Template para Gestión Segura de Imágenes de Perfil.
+  Crea un Bucket S3 privado con cifrado SSE-S3 y bloqueo público,
+  una Tabla DynamoDB particionada por userId y roles/políticas IAM con mínimo privilegio.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+    Description: Nombre del entorno de despliegue (ej. dev, test, prod).
+
+  ProjectTag:
+    Type: String
+    Default: aws-gestion-imagenes
+    Description: Etiqueta común para identificar y eliminar recursos del proyecto.
+
+Resources:
+  # ==========================================================================
+  # 1. Almacenamiento Seguro: Amazon S3
+  # ==========================================================================
+  ImageStorageBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      # BucketName autogenerado con prefijo para garantizar unicidad global
+      BucketName: !Sub "${ProjectTag}-bucket-${EnvironmentName}-${AWS::AccountId}"
+      # Bloqueo total de acceso público (Principio de Mínimo Privilegio)
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      # Cifrado del lado del servidor habilitado por defecto con claves administradas de S3 (SSE-S3)
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      # Política de ciclo de vida para abortar subidas multipart incompletas (Ahorro de costos)
+      LifecycleConfiguration:
+        Rules:
+          - Id: AbortIncompleteMultipartUploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 2
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  # ==========================================================================
+  # 2. Metadatos Estructurados: Amazon DynamoDB
+  # ==========================================================================
+  ImageMetadataTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${ProjectTag}-metadata-${EnvironmentName}"
+      # Facturación bajo demanda (PAY_PER_REQUEST) para optimizar costos académicos y evitar cobros fijos
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: imageId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH  # Clave de Partición (Aislamiento por usuario)
+        - AttributeName: imageId
+          KeyType: RANGE # Clave de Ordenamiento (Identificador único de imagen)
+      # Cifrado en reposo administrado por AWS
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  # ==========================================================================
+  # 3. Rol IAM para la Aplicación Backend (Mínimo Privilegio)
+  # ==========================================================================
+  AppBackendRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectTag}-app-role-${EnvironmentName}"
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: tasks.apprunner.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: !Sub "${ProjectTag}-app-least-privilege"
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # Permisos específicos en el Bucket S3
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:GetObject
+                  - s3:DeleteObject
+                Resource: !Sub "${ImageStorageBucket.Arn}/usuarios/*"
+              - Effect: Allow
+                Action:
+                  - s3:ListBucket
+                Resource: !GetAtt ImageStorageBucket.Arn
+              # Permisos específicos en la Tabla DynamoDB
+              - Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                  - dynamodb:GetItem
+                  - dynamodb:Query
+                  - dynamodb:Scan
+                  - dynamodb:DeleteItem
+                  - dynamodb:UpdateItem
+                Resource: !GetAtt ImageMetadataTable.Arn
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Environment
+          Value: !Ref EnvironmentName
+
+Outputs:
+  S3BucketName:
+    Description: Nombre del Bucket S3 creado para el almacenamiento de imágenes
+    Value: !Ref ImageStorageBucket
+    Export:
+      Name: !Sub "${ProjectTag}-S3BucketName-${EnvironmentName}"
+
+  DynamoDBTableName:
+    Description: Nombre de la tabla DynamoDB para metadatos
+    Value: !Ref ImageMetadataTable
+    Export:
+      Name: !Sub "${ProjectTag}-DynamoDBTableName-${EnvironmentName}"
+
+  AppRoleArn:
+    Description: ARN del rol IAM con permisos de mínimo privilegio para la aplicación
+    Value: !GetAtt AppBackendRole.Arn

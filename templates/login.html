@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Iniciar Sesión Académica - AWS ImageVault{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+            <h2>Acceso a la Plataforma</h2>
+            <p>Selecciona un usuario simulado para validar la autorización y el aislamiento de datos por <code>userId</code>.</p>
+        </div>
+
+        <div class="academic-note">
+            <strong>Entorno Académico:</strong> La autenticación simula los claims de identidad de Amazon Cognito para verificar el principio de mínimo privilegio y el aislamiento de particiones en DynamoDB y S3.
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+            <div class="user-selection-grid">
+                {% for username, user in academic_users.items() %}
+                    <label class="user-radio-card">
+                        <input type="radio" name="username" value="{{ username }}" {% if loop.first %}checked{% endif %}>
+                        <div class="user-card-content">
+                            <div class="user-avatar-circle {{ user.role }}">
+                                {{ user.displayName[:1] }}
+                            </div>
+                            <div class="user-details">
+                                <span class="user-title">{{ user.displayName }}</span>
+                                <span class="user-email">{{ user.email }}</span>
+                                <span class="user-badge {{ user.role }}">{{ user.role | upper }} &bull; ID: {{ user.userId }}</span>
+                            </div>
+                        </div>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn-primary btn-block">
+                Ingresar al Sistema
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

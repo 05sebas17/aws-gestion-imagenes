@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Panel Administrador - AWS ImageVault{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div class="header-titles">
+            <span class="badge-tag admin">Control de Acceso IAM: Rol Administrador</span>
+            <h1 class="page-title">Gestión Global de Imágenes</h1>
+            <p class="page-subtitle">Supervisión transversal de todas las particiones de usuarios en DynamoDB y objetos en Amazon S3.</p>
+        </div>
+        <div class="header-status">
+            <span class="count-badge admin">{{ images|length }} Imágenes Totales</span>
+        </div>
+    </div>
+
+    {% if aws_error %}
+    <div class="alert-banner danger">
+        <div class="alert-icon">✕</div>
+        <div class="alert-body">
+            <strong>Error en operación administrativa</strong>
+            <p>{{ aws_error }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-header flex-between">
+            <div>
+                <h2 class="card-title">Inventario Centralizado de Imágenes</h2>
+                <p class="card-subtitle">Vista obtenida mediante operación <code>dynamodb:Scan</code> autorizada por política de administrador</p>
+            </div>
+        </div>
+
+        {% if images %}
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Usuario (PK)</th>
+                            <th>Image ID (SK)</th>
+                            <th>Nombre de Archivo</th>
+                            <th>Tipo</th>
+                            <th>Tamaño</th>
+                            <th>Fecha Registro (UTC)</th>
+                            <th>Clave S3</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for img in images %}
+                            <tr>
+                                <td>
+                                    <span class="user-chip">{{ img.userId }}</span>
+                                </td>
+                                <td>
+                                    <code class="code-inline" title="{{ img.imageId }}">{{ img.imageId[:8] }}...</code>
+                                </td>
+                                <td>
+                                    <strong class="file-name-cell">{{ img.fileName }}</strong>
+                                </td>
+                                <td>
+                                    <span class="format-tag">{{ img.contentType.split('/')[-1]|upper }}</span>
+                                </td>
+                                <td>{{ (img.fileSize / 1024)|round(1) }} KB</td>
+                                <td>{{ img.uploadDate[:19]|replace('T', ' ') }}</td>
+                                <td>
+                                    <span class="s3-key-cell" title="{{ img.s3Key }}">{{ img.s3Key }}</span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons-cell">
+                                        <a href="{{ url_for('view_image', image_id=img.imageId, userId=img.userId) }}" target="_blank" class="btn-table view" title="Ver con URL prefirmada">
+                                            Ver
+                                        </a>
+                                        <form action="{{ url_for('delete_image', image_id=img.imageId) }}" method="POST" onsubmit="return confirm('¿Confirmas la eliminación administrativa de esta imagen de S3 y DynamoDB?');">
+                                            <input type="hidden" name="userId" value="{{ img.userId }}">
+                                            <button type="submit" class="btn-table delete" title="Eliminar imagen">
+                                                Eliminar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-gallery">
+                <div class="empty-icon">📊</div>
+                <h3>No hay imágenes registradas en el sistema</h3>
+                <p>Cuando los usuarios carguen imágenes, aparecerán listadas aquí con sus respectivas claves de partición.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

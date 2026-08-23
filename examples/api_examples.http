@@ -1,0 +1,47 @@
+### ==========================================================================
+### Colección de Ejemplos de API - AWS ImageVault
+### ==========================================================================
+### Puedes ejecutar estas peticiones con la extensión REST Client de VS Code / IDE.
+
+@baseUrl = http://127.0.0.1:5000
+
+### 1. Health Check de la Aplicación
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 2. Login Académico como Usuario Estándar (María)
+# @name loginMaria
+POST {{baseUrl}}/login
+Content-Type: application/x-www-form-urlencoded
+
+username=user_maria
+
+### 3. Listar Imágenes de María (JSON API)
+GET {{baseUrl}}/api/images
+Accept: application/json
+
+### 4. Login Académico como Usuario Estándar (Carlos)
+# @name loginCarlos
+POST {{baseUrl}}/login
+Content-Type: application/x-www-form-urlencoded
+
+username=user_carlos
+
+### 5. Listar Imágenes de Carlos (Demostración de Aislamiento de Partición)
+GET {{baseUrl}}/api/images
+Accept: application/json
+
+### 6. Login Académico como Administrador
+# @name loginAdmin
+POST {{baseUrl}}/login
+Content-Type: application/x-www-form-urlencoded
+
+username=admin_aws
+
+### 7. Consultar Panel de Administrador (Vista Global)
+GET {{baseUrl}}/admin
+Accept: text/html
+
+### 8. Intento de Acceso a Panel Admin sin Privilegios (Simulación de Acceso Rechazado)
+# Se debe ejecutar después de hacer login como 'user_maria'
+GET {{baseUrl}}/admin

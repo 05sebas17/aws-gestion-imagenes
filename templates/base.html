@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestión Segura de Imágenes en AWS{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="brand">
+                <div class="brand-logo">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">AWS ImageVault</span>
+                    <span class="brand-subtitle">Gestión Segura en AWS</span>
+                </div>
+            </a>
+
+            <nav class="nav-links">
+                {% if current_user %}
+                    <a href="{{ url_for('index') }}" class="nav-item {% if request.endpoint == 'index' %}active{% endif %}">
+                        Mis Imágenes
+                    </a>
+                    {% if is_admin %}
+                        <a href="{{ url_for('admin_panel') }}" class="nav-item admin-badge-link {% if request.endpoint == 'admin_panel' %}active{% endif %}">
+                            Panel Administrador
+                        </a>
+                    {% endif %}
+                    <div class="user-profile-badge">
+                        <span class="user-avatar">{{ current_user.displayName[:1] }}</span>
+                        <div class="user-info">
+                            <span class="user-name">{{ current_user.displayName }}</span>
+                            <span class="user-role-tag {{ current_user.role }}">{{ current_user.role | upper }} ({{ current_user.userId }})</span>
+                        </div>
+                        <a href="{{ url_for('logout') }}" class="btn-logout" title="Cerrar sesión">Salir</a>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-item btn-login-nav">Iniciar Sesión</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="content-wrapper">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container">
+                        {% for category, message in messages %}
+                            <div class="flash-alert flash-{{ category }}">
+                                <span class="flash-icon">
+                                    {% if category == 'success' %}✓{% elif category == 'danger' %}✕{% elif category == 'warning' %}⚠{% else %}ℹ{% endif %}
+                                </span>
+                                <span class="flash-text">{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>Arquitectura Académica AWS &bull; Amazon S3 &bull; Amazon DynamoDB &bull; AWS IAM &bull; Principio de Mínimo Privilegio</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
