@@ -1,0 +1,17 @@
+<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255, 255, 255, 0.03)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="40" height="40" fill="none"/>
+  <rect width="40" height="40" fill="url(#grid)"/>
+  <circle cx="5" cy="5" r="1" fill="rgba(15, 43, 92, 0.4)"/>
+  <circle cx="25" cy="5" r="1" fill="rgba(255, 255, 255, 0.05)"/>
+  <circle cx="15" cy="15" r="1" fill="rgba(255, 255, 255, 0.05)"/>
+  <circle cx="35" cy="15" r="1" fill="rgba(15, 43, 92, 0.4)"/>
+  <circle cx="5" cy="25" r="1" fill="rgba(255, 255, 255, 0.05)"/>
+  <circle cx="25" cy="25" r="1" fill="rgba(15, 43, 92, 0.4)"/>
+  <circle cx="15" cy="35" r="1" fill="rgba(15, 43, 92, 0.4)"/>
+  <circle cx="35" cy="35" r="1" fill="rgba(255, 255, 255, 0.05)"/>
+</svg>

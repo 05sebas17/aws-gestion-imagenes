@@ -4,7 +4,7 @@ Este documento detalla en orden las capturas de pantalla y evidencias técnicas 
 
 ---
 
-## 📸 Tabla de Evidencias
+## Tabla de Evidencias
 
 | # | Elemento de Evidencia | Ubicación / Servicio AWS | Descripción / Qué debe mostrar la captura |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Este documento detalla en orden las capturas de pantalla y evidencias técnicas 
 
 ---
 
-## 📝 Guía para Capturar las Pruebas de Acceso
+## Guía para Capturar las Pruebas de Acceso
 
 ### Prueba de Acceso Rechazado (URL Directa de S3):
 1. Copia la URL pública directa del objeto en S3:

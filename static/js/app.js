@@ -12,10 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!dropzone || !fileInput) return;
 
-    const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+    const MAX_SIZE_BYTES = 5 * 1024 * 1024;
     const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-    // Drag & Drop events
     ['dragenter', 'dragover'].forEach(eventName => {
         dropzone.addEventListener(eventName, (e) => {
             e.preventDefault();
@@ -47,14 +46,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function handleFileSelect(file) {
-        // Validar tipo
         if (!ALLOWED_TYPES.includes(file.type)) {
             alert('Formato de archivo no válido. Solo se permiten imágenes JPEG, PNG o WebP.');
             resetFileSelection();
             return;
         }
 
-        // Validar tamaño
         if (file.size > MAX_SIZE_BYTES) {
             const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
             alert(`El archivo seleccionado (${sizeMB} MB) supera el límite máximo de 5 MB.`);
@@ -62,7 +59,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Mostrar previsualización
         const reader = new FileReader();
         reader.onload = (e) => {
             previewImg.src = e.target.result;
@@ -104,6 +100,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     </svg>
                     <span>Subiendo a AWS S3 y DynamoDB...</span>
                 `;
+            }
+        });
+    }
+
+    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+    const passwordInput = document.getElementById('password');
+    const eyeIconShow = document.getElementById('eyeIconShow');
+    const eyeIconHide = document.getElementById('eyeIconHide');
+
+    if (togglePasswordBtn && passwordInput) {
+        togglePasswordBtn.addEventListener('click', () => {
+            const isPassword = passwordInput.type === 'password';
+            passwordInput.type = isPassword ? 'text' : 'password';
+            if (eyeIconShow && eyeIconHide) {
+                eyeIconShow.style.display = isPassword ? 'none' : 'block';
+                eyeIconHide.style.display = isPassword ? 'block' : 'none';
             }
         });
     }

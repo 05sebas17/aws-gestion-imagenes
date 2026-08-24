@@ -23,9 +23,6 @@ class DynamoDBService:
 
     def save_image_metadata(self, user_id: str, image_id: str, file_name: str,
                             file_size: int, content_type: str, s3_key: str) -> dict:
-        """
-        Registra los metadatos de una imagen en DynamoDB.
-        """
         upload_date = datetime.now(timezone.utc).isoformat()
         item = {
             'userId': user_id,
@@ -47,16 +44,12 @@ class DynamoDBService:
             raise
 
     def get_images_by_user(self, user_id: str) -> list[dict]:
-        """
-        Consulta únicamente las imágenes pertenecientes al userId especificado.
-        """
         try:
             logger.info("Consultando imágenes en DynamoDB para userId: %s", user_id)
             response = self.table.query(
                 KeyConditionExpression=Key('userId').eq(user_id)
             )
             items = response.get('Items', [])
-            # Ordenar por fecha descendente
             items.sort(key=lambda x: x.get('uploadDate', ''), reverse=True)
             return items
         except ClientError as e:
@@ -65,9 +58,6 @@ class DynamoDBService:
             raise
 
     def get_image_metadata(self, user_id: str, image_id: str) -> dict | None:
-        """
-        Obtiene los metadatos de una imagen específica por PK y SK.
-        """
         try:
             response = self.table.get_item(
                 Key={
@@ -82,9 +72,6 @@ class DynamoDBService:
             raise
 
     def get_all_images_admin(self) -> list[dict]:
-        """
-        Operación de administrador para consultar todas las imágenes en la tabla.
-        """
         try:
             logger.info("Operación Admin: Escaneando todas las imágenes en DynamoDB")
             response = self.table.scan()
@@ -97,9 +84,6 @@ class DynamoDBService:
             raise
 
     def delete_image_metadata(self, user_id: str, image_id: str) -> bool:
-        """
-        Elimina el registro de metadatos de una imagen en DynamoDB.
-        """
         try:
             logger.info("Eliminando metadatos en DynamoDB. userId: %s | imageId: %s", user_id, image_id)
             self.table.delete_item(
@@ -113,3 +97,4 @@ class DynamoDBService:
             logger.error("Error al eliminar metadatos en DynamoDB: %s",
                          e.response.get('Error', {}).get('Message', str(e)))
             raise
+

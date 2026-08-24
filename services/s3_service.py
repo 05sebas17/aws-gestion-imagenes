@@ -20,19 +20,12 @@ class S3Service:
         return self._client
 
     def generate_s3_key(self, user_id: str, original_filename: str) -> tuple[str, str]:
-        """
-        Genera un identificador único y una clave S3 estructurada y segura.
-        Estructura: usuarios/{userId}/{imageId}-{nombreSeguro}
-        """
         image_id = str(uuid.uuid4())
         safe_name = secure_filename(original_filename) or "image.png"
         s3_key = f"usuarios/{user_id}/{image_id}-{safe_name}"
         return image_id, s3_key, safe_name
 
     def upload_file(self, file_obj, s3_key: str, content_type: str) -> bool:
-        """
-        Sube un archivo a S3 con cifrado del lado del servidor SSE-S3.
-        """
         try:
             logger.info("Subiendo archivo a S3. Key: %s | Bucket: %s", s3_key, self.bucket_name)
             self.client.upload_fileobj(
@@ -50,9 +43,6 @@ class S3Service:
             raise
 
     def generate_presigned_url(self, s3_key: str, expiration: int = None, download: bool = False, original_filename: str = None) -> str:
-        """
-        Genera una URL prefirmada temporal para visualizar o descargar el archivo.
-        """
         expiration = expiration or Config.PRESIGNED_URL_EXPIRATION
         params = {
             'Bucket': self.bucket_name,
@@ -74,9 +64,6 @@ class S3Service:
             raise
 
     def delete_file(self, s3_key: str) -> bool:
-        """
-        Elimina un objeto de S3 (utilizado también para rollback o borrado manual).
-        """
         try:
             logger.info("Eliminando objeto de S3. Key: %s", s3_key)
             self.client.delete_object(Bucket=self.bucket_name, Key=s3_key)

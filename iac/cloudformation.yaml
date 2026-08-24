@@ -16,26 +16,19 @@ Parameters:
     Description: Etiqueta común para identificar y eliminar recursos del proyecto.
 
 Resources:
-  # ==========================================================================
-  # 1. Almacenamiento Seguro: Amazon S3
-  # ==========================================================================
   ImageStorageBucket:
     Type: AWS::S3::Bucket
     Properties:
-      # BucketName autogenerado con prefijo para garantizar unicidad global
       BucketName: !Sub "${ProjectTag}-bucket-${EnvironmentName}-${AWS::AccountId}"
-      # Bloqueo total de acceso público (Principio de Mínimo Privilegio)
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
         IgnorePublicAcls: true
         RestrictPublicBuckets: true
-      # Cifrado del lado del servidor habilitado por defecto con claves administradas de S3 (SSE-S3)
       BucketEncryption:
         ServerSideEncryptionConfiguration:
           - ServerSideEncryptionByDefault:
               SSEAlgorithm: AES256
-      # Política de ciclo de vida para abortar subidas multipart incompletas (Ahorro de costos)
       LifecycleConfiguration:
         Rules:
           - Id: AbortIncompleteMultipartUploads
@@ -50,14 +43,10 @@ Resources:
         - Key: ManagedBy
           Value: CloudFormation
 
-  # ==========================================================================
-  # 2. Metadatos Estructurados: Amazon DynamoDB
-  # ==========================================================================
   ImageMetadataTable:
     Type: AWS::DynamoDB::Table
     Properties:
       TableName: !Sub "${ProjectTag}-metadata-${EnvironmentName}"
-      # Facturación bajo demanda (PAY_PER_REQUEST) para optimizar costos académicos y evitar cobros fijos
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
         - AttributeName: userId
@@ -66,10 +55,9 @@ Resources:
           AttributeType: S
       KeySchema:
         - AttributeName: userId
-          KeyType: HASH  # Clave de Partición (Aislamiento por usuario)
+          KeyType: HASH
         - AttributeName: imageId
-          KeyType: RANGE # Clave de Ordenamiento (Identificador único de imagen)
-      # Cifrado en reposo administrado por AWS
+          KeyType: RANGE
       SSESpecification:
         SSEEnabled: true
       Tags:
@@ -80,9 +68,6 @@ Resources:
         - Key: ManagedBy
           Value: CloudFormation
 
-  # ==========================================================================
-  # 3. Rol IAM para la Aplicación Backend (Mínimo Privilegio)
-  # ==========================================================================
   AppBackendRole:
     Type: AWS::IAM::Role
     Properties:
@@ -99,7 +84,6 @@ Resources:
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
-              # Permisos específicos en el Bucket S3
               - Effect: Allow
                 Action:
                   - s3:PutObject
@@ -110,7 +94,6 @@ Resources:
                 Action:
                   - s3:ListBucket
                 Resource: !GetAtt ImageStorageBucket.Arn
-              # Permisos específicos en la Tabla DynamoDB
               - Effect: Allow
                 Action:
                   - dynamodb:PutItem

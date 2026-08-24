@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Iniciar Sesión Académica - AWS ImageVault{% endblock %}
+{% block title %}Iniciar Sesión Académica - La Salle Cloud{% endblock %}
 
 {% block content %}
 <div class="auth-wrapper">
@@ -8,39 +8,64 @@
         <div class="auth-header">
             <div class="auth-icon">
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
+                    <rect x="3" y="11" width="18" height="11" rx="0" ry="0"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
             </div>
-            <h2>Acceso a la Plataforma</h2>
-            <p>Selecciona un usuario simulado para validar la autorización y el aislamiento de datos por <code>userId</code>.</p>
+            <h2>Acceso a La Salle Cloud</h2>
+            <p>Ingresa tus credenciales de usuario para validar la autorización y el aislamiento de datos por <code>userId</code>.</p>
         </div>
 
         <div class="academic-note">
-            <strong>Entorno Académico:</strong> La autenticación simula los claims de identidad de Amazon Cognito para verificar el principio de mínimo privilegio y el aislamiento de particiones en DynamoDB y S3.
+            <strong>Entorno Académico:</strong> La autenticación utiliza contraseñas verificadas con hashes de Werkzeug y simula la validación de tokens de Amazon Cognito para demostrar el principio de mínimo privilegio en DynamoDB y S3.
         </div>
 
         <form method="POST" action="{{ url_for('login') }}" class="auth-form">
-            <div class="user-selection-grid">
-                {% for username, user in academic_users.items() %}
-                    <label class="user-radio-card">
-                        <input type="radio" name="username" value="{{ username }}" {% if loop.first %}checked{% endif %}>
-                        <div class="user-card-content">
-                            <div class="user-avatar-circle {{ user.role }}">
-                                {{ user.displayName[:1] }}
-                            </div>
-                            <div class="user-details">
-                                <span class="user-title">{{ user.displayName }}</span>
-                                <span class="user-email">{{ user.email }}</span>
-                                <span class="user-badge {{ user.role }}">{{ user.role | upper }} &bull; ID: {{ user.userId }}</span>
-                            </div>
-                        </div>
-                    </label>
-                {% endfor %}
+            <div class="form-group">
+                <label for="username" class="form-label">Selecciona tu usuario</label>
+                <select 
+                    id="username" 
+                    name="username" 
+                    class="form-control form-select" 
+                    required 
+                    autofocus
+                >
+                    <option value="" disabled selected>-- Selecciona un usuario --</option>
+                    {% for username, user in academic_users.items() %}
+                        <option value="{{ username }}">
+                            {{ user.displayName }} ({{ user.username }}) &bull; {{ user.role | upper }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Contraseña</label>
+                <div class="password-input-container">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-control" 
+                        placeholder="Ingresa tu contraseña" 
+                        required 
+                        autocomplete="current-password"
+                    >
+                    <button type="button" id="togglePasswordBtn" class="btn-toggle-password" title="Mostrar u ocultar contraseña" aria-label="Mostrar u ocultar contraseña">
+                        <svg id="eyeIconShow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <svg id="eyeIconHide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                            <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <button type="submit" class="btn-primary btn-block">
-                Ingresar al Sistema
+                Iniciar sesión
             </button>
         </form>
     </div>

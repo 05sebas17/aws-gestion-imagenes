@@ -5,7 +5,6 @@ from moto import mock_aws
 from app import app as flask_app
 from config import Config
 
-# Establecer credenciales falsas para pruebas locales con moto
 os.environ['AWS_ACCESS_KEY_ID'] = 'testing_mock_key'
 os.environ['AWS_SECRET_ACCESS_KEY'] = 'testing_mock_secret'
 os.environ['AWS_SECURITY_TOKEN'] = 'testing_mock_token'
@@ -34,7 +33,6 @@ def runner(app):
 
 @pytest.fixture
 def aws_credentials():
-    """Mocked AWS Credentials for moto."""
     os.environ['AWS_ACCESS_KEY_ID'] = 'testing'
     os.environ['AWS_SECRET_ACCESS_KEY'] = 'testing'
     os.environ['AWS_SECURITY_TOKEN'] = 'testing'
@@ -43,7 +41,6 @@ def aws_credentials():
 
 @pytest.fixture
 def setup_aws_resources(aws_credentials):
-    """Crea los recursos mockeados de S3 y DynamoDB para los tests."""
     with mock_aws():
         s3 = boto3.client('s3', region_name='us-east-1')
         s3.create_bucket(Bucket='test-academic-image-bucket')
